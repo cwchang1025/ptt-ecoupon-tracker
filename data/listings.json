@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-03T15:05:14.829024+08:00",
-  "lastSyncText": "12/03 15:05 同步",
+  "generatedAt": "2026-12-03T15:57:25.885126+08:00",
+  "lastSyncText": "12/03 15:57 同步",
   "dataSource": "live",
   "posts": {
     "M.1795072246.A.5C2": {
@@ -331,6 +331,104 @@
       "postedMinutesAgo": 946,
       "lastEditedMinutesAgo": 946,
       "pttUrl": "https://www.ptt.cc/bbs/e-coupon/M.1795015778.A.D9C.html",
+      "paymentMethods": [
+        "APP 轉贈",
+        "銀行轉帳"
+      ],
+      "deliveryMethods": [
+        "站內信約定"
+      ],
+      "note": "本頁僅提供結構化商品摘要，交易與聯繫請返回 PTT 原文站內信。"
+    },
+    "M.1795015557.A.EB3": {
+      "postId": "M.1795015557.A.EB3",
+      "title": "[交易] 全家點數 1：250",
+      "author": "oyezio",
+      "postedMinutesAgo": 949,
+      "lastEditedMinutesAgo": 949,
+      "pttUrl": "https://www.ptt.cc/bbs/e-coupon/M.1795015557.A.EB3.html",
+      "paymentMethods": [
+        "APP 轉贈",
+        "銀行轉帳"
+      ],
+      "deliveryMethods": [
+        "站內信約定"
+      ],
+      "note": "本頁僅提供結構化商品摘要，交易與聯繫請返回 PTT 原文站內信。"
+    },
+    "M.1795013308.A.9B7": {
+      "postId": "M.1795013308.A.9B7",
+      "title": "[交易] 全家點數1：250",
+      "author": "petrograd",
+      "postedMinutesAgo": 987,
+      "lastEditedMinutesAgo": 987,
+      "pttUrl": "https://www.ptt.cc/bbs/e-coupon/M.1795013308.A.9B7.html",
+      "paymentMethods": [
+        "APP 轉贈",
+        "銀行轉帳"
+      ],
+      "deliveryMethods": [
+        "站內信約定"
+      ],
+      "note": "本頁僅提供結構化商品摘要，交易與聯繫請返回 PTT 原文站內信。"
+    },
+    "M.1795011561.A.915": {
+      "postId": "M.1795011561.A.915",
+      "title": "[交易] 全家點數1:250",
+      "author": "friday0971",
+      "postedMinutesAgo": 1016,
+      "lastEditedMinutesAgo": 1016,
+      "pttUrl": "https://www.ptt.cc/bbs/e-coupon/M.1795011561.A.915.html",
+      "paymentMethods": [
+        "APP 轉贈",
+        "台新"
+      ],
+      "deliveryMethods": [
+        "台銀",
+        "玉山"
+      ],
+      "note": "本頁僅提供結構化商品摘要，交易與聯繫請返回 PTT 原文站內信。"
+    },
+    "M.1795010020.A.F2D": {
+      "postId": "M.1795010020.A.F2D",
+      "title": "[交易] 7-11美式拿鐵優酪乳衛生紙/麥當勞漢堡",
+      "author": "lalauren",
+      "postedMinutesAgo": 1042,
+      "lastEditedMinutesAgo": 70,
+      "pttUrl": "https://www.ptt.cc/bbs/e-coupon/M.1795010020.A.F2D.html",
+      "paymentMethods": [
+        "APP 轉贈",
+        "截圖"
+      ],
+      "deliveryMethods": [
+        "序號",
+        "銀行轉帳"
+      ],
+      "note": "本頁僅提供結構化商品摘要，交易與聯繫請返回 PTT 原文站內信。"
+    },
+    "M.1795007698.A.B85": {
+      "postId": "M.1795007698.A.B85",
+      "title": "[交易] Google play point 10000/3000/1600",
+      "author": "sam2255",
+      "postedMinutesAgo": 1080,
+      "lastEditedMinutesAgo": 269,
+      "pttUrl": "https://www.ptt.cc/bbs/e-coupon/M.1795007698.A.B85.html",
+      "paymentMethods": [
+        "站內信",
+        "銀行轉帳"
+      ],
+      "deliveryMethods": [
+        "站內信約定"
+      ],
+      "note": "本頁僅提供結構化商品摘要，交易與聯繫請返回 PTT 原文站內信。"
+    },
+    "M.1795007412.A.FAB": {
+      "postId": "M.1795007412.A.FAB",
+      "title": "[交易] 全家醇乳香吐司20元 今日到期",
+      "author": "s124531777",
+      "postedMinutesAgo": 1085,
+      "lastEditedMinutesAgo": 992,
+      "pttUrl": "https://www.ptt.cc/bbs/e-coupon/M.1795007412.A.FAB.html",
       "paymentMethods": [
         "APP 轉贈",
         "銀行轉帳"
@@ -1815,6 +1913,361 @@
       ],
       "postedMinutesAgo": 946,
       "updatedMinutesAgo": 946
+    },
+    {
+      "id": "M.1795015557.A.EB3__01_3c1f1b81",
+      "postId": "M.1795015557.A.EB3",
+      "standardProductId": "fm-points",
+      "brand": "點數/即享券",
+      "priceType": "per1k",
+      "currency": "TWD",
+      "title": "全家點數",
+      "specNote": "到期日 116.3.31，滿50萬點比例 1:250",
+      "price": 4.0,
+      "priceDisplay": "$4.00/千點",
+      "unitPriceValue": 4.0,
+      "bulkOnly": false,
+      "isNearExpiry": false,
+      "quantity": 2000000,
+      "quantityText": "200萬點",
+      "status": "available",
+      "expiryDate": "2027-03-31",
+      "expiryDaysLeft": 132,
+      "tags": [
+        "APP 轉贈",
+        "銀行轉帳"
+      ],
+      "postedMinutesAgo": 949,
+      "updatedMinutesAgo": 949
+    },
+    {
+      "id": "M.1795013308.A.9B7__01_26c6367f",
+      "postId": "M.1795013308.A.9B7",
+      "standardProductId": "fm-points",
+      "brand": "點數/即享券",
+      "priceType": "per1k",
+      "currency": "TWD",
+      "title": "全家點數 153萬點",
+      "specNote": "153萬點",
+      "price": 4.0,
+      "priceDisplay": "$4.00/千點",
+      "unitPriceValue": 4.0,
+      "bulkOnly": false,
+      "isNearExpiry": false,
+      "quantity": 1530000,
+      "quantityText": "153萬點",
+      "status": "available",
+      "expiryDate": "2027-03-05",
+      "expiryDaysLeft": 106,
+      "tags": [
+        "APP 轉贈",
+        "銀行轉帳"
+      ],
+      "postedMinutesAgo": 987,
+      "updatedMinutesAgo": 987
+    },
+    {
+      "id": "M.1795011561.A.915__01_bf661f8e",
+      "postId": "M.1795011561.A.915",
+      "standardProductId": "fm-points",
+      "brand": "點數/即享券",
+      "priceType": "per1k",
+      "currency": "TWD",
+      "title": "全家點數",
+      "specNote": "兌換後六個月",
+      "price": 4.0,
+      "priceDisplay": "$4.00/千點",
+      "unitPriceValue": 4.0,
+      "bulkOnly": false,
+      "isNearExpiry": false,
+      "quantity": 1000000,
+      "quantityText": "100萬點",
+      "status": "available",
+      "expiryDate": "未標明",
+      "expiryDaysLeft": 999,
+      "tags": [
+        "APP 轉贈",
+        "台新",
+        "台銀",
+        "玉山"
+      ],
+      "postedMinutesAgo": 1016,
+      "updatedMinutesAgo": 1016
+    },
+    {
+      "id": "M.1795010020.A.F2D__01_4f5a897d",
+      "postId": "M.1795010020.A.F2D",
+      "standardProductId": null,
+      "brand": "7-11",
+      "priceType": "cash",
+      "currency": "OP_POINT",
+      "title": "7-11 中杯熱拿鐵",
+      "specNote": "截圖",
+      "price": 25.0,
+      "priceDisplay": "25 OP",
+      "unitPriceValue": 25.0,
+      "bulkOnly": false,
+      "isNearExpiry": false,
+      "quantity": 3,
+      "quantityText": "3份",
+      "status": "available",
+      "expiryDate": "2026-12-17",
+      "expiryDaysLeft": 28,
+      "tags": [
+        "APP 轉贈",
+        "截圖",
+        "序號",
+        "銀行轉帳",
+        "街口支付"
+      ],
+      "postedMinutesAgo": 1042,
+      "updatedMinutesAgo": 70
+    },
+    {
+      "id": "M.1795010020.A.F2D__02_815bd1c7",
+      "postId": "M.1795010020.A.F2D",
+      "standardProductId": null,
+      "brand": "7-11",
+      "priceType": "cash",
+      "currency": "OP_POINT",
+      "title": "7-11 中杯熱美式",
+      "specNote": "截圖",
+      "price": 15.0,
+      "priceDisplay": "15 OP",
+      "unitPriceValue": 15.0,
+      "bulkOnly": false,
+      "isNearExpiry": false,
+      "quantity": 2,
+      "quantityText": "2份",
+      "status": "available",
+      "expiryDate": "2026-12-15",
+      "expiryDaysLeft": 26,
+      "tags": [
+        "APP 轉贈",
+        "截圖",
+        "序號",
+        "銀行轉帳",
+        "街口支付"
+      ],
+      "postedMinutesAgo": 1042,
+      "updatedMinutesAgo": 70
+    },
+    {
+      "id": "M.1795010020.A.F2D__03_277de103",
+      "postId": "M.1795010020.A.F2D",
+      "standardProductId": null,
+      "brand": "麥當勞",
+      "priceType": "cash",
+      "currency": "OP_POINT",
+      "title": "麥當勞 漢堡",
+      "specNote": "給連結",
+      "price": 25.0,
+      "priceDisplay": "25 OP",
+      "unitPriceValue": 25.0,
+      "bulkOnly": false,
+      "isNearExpiry": false,
+      "quantity": 0,
+      "quantityText": "0份",
+      "status": "sold",
+      "expiryDate": "2027-01-27",
+      "expiryDaysLeft": 69,
+      "tags": [
+        "APP 轉贈",
+        "截圖",
+        "序號",
+        "銀行轉帳",
+        "街口支付"
+      ],
+      "postedMinutesAgo": 1042,
+      "updatedMinutesAgo": 70
+    },
+    {
+      "id": "M.1795010020.A.F2D__04_2dd30a60",
+      "postId": "M.1795010020.A.F2D",
+      "standardProductId": null,
+      "brand": "7-11",
+      "priceType": "cash",
+      "currency": "OP_POINT",
+      "title": "7-11 LP33機能優酪乳 500ml",
+      "specNote": "",
+      "price": 30.0,
+      "priceDisplay": "30 OP",
+      "unitPriceValue": 30.0,
+      "bulkOnly": false,
+      "isNearExpiry": false,
+      "quantity": 1,
+      "quantityText": "1瓶",
+      "status": "available",
+      "expiryDate": "2026-12-10",
+      "expiryDaysLeft": 21,
+      "tags": [
+        "APP 轉贈",
+        "截圖",
+        "序號",
+        "銀行轉帳",
+        "街口支付"
+      ],
+      "postedMinutesAgo": 1042,
+      "updatedMinutesAgo": 70
+    },
+    {
+      "id": "M.1795010020.A.F2D__05_fda53d07",
+      "postId": "M.1795010020.A.F2D",
+      "standardProductId": null,
+      "brand": "7-11",
+      "priceType": "cash",
+      "currency": "OP_POINT",
+      "title": "7-11 新柔感衛生紙 8包入",
+      "specNote": "給序號",
+      "price": 50.0,
+      "priceDisplay": "50 OP",
+      "unitPriceValue": 50.0,
+      "bulkOnly": false,
+      "isNearExpiry": false,
+      "quantity": 1,
+      "quantityText": "1串",
+      "status": "available",
+      "expiryDate": "2026-12-25",
+      "expiryDaysLeft": 36,
+      "tags": [
+        "APP 轉贈",
+        "截圖",
+        "序號",
+        "銀行轉帳",
+        "街口支付"
+      ],
+      "postedMinutesAgo": 1042,
+      "updatedMinutesAgo": 70
+    },
+    {
+      "id": "M.1795007698.A.B85__01_114c27bb",
+      "postId": "M.1795007698.A.B85",
+      "standardProductId": "google-play-points",
+      "brand": "點數/即享券",
+      "priceType": "per1k",
+      "currency": "TWD",
+      "title": "Google play point 10000點",
+      "specNote": "10000點",
+      "price": 5500.0,
+      "priceDisplay": "$5500/千點",
+      "unitPriceValue": 5500.0,
+      "bulkOnly": false,
+      "isNearExpiry": false,
+      "quantity": 1,
+      "quantityText": "1",
+      "status": "available",
+      "expiryDate": "2026-12-31",
+      "expiryDaysLeft": 42,
+      "tags": [
+        "站內信",
+        "銀行轉帳"
+      ],
+      "postedMinutesAgo": 1080,
+      "updatedMinutesAgo": 269
+    },
+    {
+      "id": "M.1795007698.A.B85__02_075c28f5",
+      "postId": "M.1795007698.A.B85",
+      "standardProductId": "google-play-points",
+      "brand": "點數/即享券",
+      "priceType": "per1k",
+      "currency": "TWD",
+      "title": "Google play point 3000點",
+      "specNote": "3000點",
+      "price": 1550.0,
+      "priceDisplay": "$1550/千點",
+      "unitPriceValue": 1550.0,
+      "bulkOnly": false,
+      "isNearExpiry": false,
+      "quantity": 0,
+      "quantityText": "1",
+      "status": "sold",
+      "expiryDate": "2026-12-31",
+      "expiryDaysLeft": 42,
+      "tags": [
+        "站內信",
+        "銀行轉帳"
+      ],
+      "postedMinutesAgo": 1080,
+      "updatedMinutesAgo": 269
+    },
+    {
+      "id": "M.1795007698.A.B85__03_053f9540",
+      "postId": "M.1795007698.A.B85",
+      "standardProductId": "google-play-points",
+      "brand": "點數/即享券",
+      "priceType": "per1k",
+      "currency": "TWD",
+      "title": "Google play point 1600點",
+      "specNote": "500+400+300+200+200 合售",
+      "price": 800.0,
+      "priceDisplay": "$800/千點",
+      "unitPriceValue": 800.0,
+      "bulkOnly": true,
+      "isNearExpiry": false,
+      "quantity": 0,
+      "quantityText": "1",
+      "status": "sold",
+      "expiryDate": "2026-12-31",
+      "expiryDaysLeft": 42,
+      "tags": [
+        "站內信",
+        "銀行轉帳"
+      ],
+      "postedMinutesAgo": 1080,
+      "updatedMinutesAgo": 269
+    },
+    {
+      "id": "M.1795007412.A.FAB__01_ea30500b",
+      "postId": "M.1795007412.A.FAB",
+      "standardProductId": "fm-toast",
+      "brand": "全家",
+      "priceType": "cash",
+      "currency": "TWD",
+      "title": "全家醇乳香吐司",
+      "specNote": "今日到期",
+      "price": 20.0,
+      "priceDisplay": "$20",
+      "unitPriceValue": 20.0,
+      "bulkOnly": false,
+      "isNearExpiry": true,
+      "quantity": 2,
+      "quantityText": "數量2",
+      "status": "available",
+      "expiryDate": "2026-11-18",
+      "expiryDaysLeft": -1,
+      "tags": [
+        "APP 轉贈",
+        "銀行轉帳"
+      ],
+      "postedMinutesAgo": 1085,
+      "updatedMinutesAgo": 992
+    },
+    {
+      "id": "M.1795007412.A.FAB__02_18837eef",
+      "postId": "M.1795007412.A.FAB",
+      "standardProductId": "fm-imei-blacktea",
+      "brand": "全家",
+      "priceType": "cash",
+      "currency": "TWD",
+      "title": "全家義美紅茶600ml",
+      "specNote": "600ml，今日到期",
+      "price": 15.0,
+      "priceDisplay": "$15",
+      "unitPriceValue": 15.0,
+      "bulkOnly": false,
+      "isNearExpiry": true,
+      "quantity": 0,
+      "quantityText": "數量0",
+      "status": "sold",
+      "expiryDate": "2026-11-18",
+      "expiryDaysLeft": -1,
+      "tags": [
+        "APP 轉贈",
+        "銀行轉帳"
+      ],
+      "postedMinutesAgo": 1085,
+      "updatedMinutesAgo": 992
     }
   ],
   "affiliateDeals": [
