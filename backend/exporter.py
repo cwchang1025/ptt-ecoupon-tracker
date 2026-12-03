@@ -775,19 +775,12 @@ def export_frontend_data(
     products = db.list_standard_products()
     products_by_id = {p["id"]: p for p in products}
 
-    # 以資料庫最新文章時間作為相對時間基準（若為即時排程則接近 now_dt）
+    # 取得資料庫最新文章時間（一律以真實當下時間計算相對時間，避免看板唯讀超過 2 天誤判成「5 分鐘前」）
     latest_post_row = db.conn.execute(
         "SELECT MAX(posted_at) AS max_ts FROM ptt_posts WHERE parse_status = 'done'"
     ).fetchone()
+    latest_post_at = latest_post_row["max_ts"] if latest_post_row and latest_post_row["max_ts"] else None
     ref_dt = now_dt
-    if latest_post_row and latest_post_row["max_ts"]:
-        try:
-            parsed_max = datetime.fromisoformat(latest_post_row["max_ts"])
-            if (now_dt - parsed_max).total_seconds() > 86400 * 2:
-                # 若是離線測試歷史樣本，以最新文章時間當作當下參考點，畫面時間才合理
-                ref_dt = parsed_max + timedelta(minutes=5)
-        except ValueError:
-            pass
     ref_date = ref_dt.date()
 
     # 1. 撈出有效呈現的商品清單（排除 superseded 與 deleted）
@@ -863,6 +856,7 @@ def export_frontend_data(
                 "expiryDate": exp_str,
                 "expiryDaysLeft": exp_days,
                 "tags": tags,
+                "postedAt": r["posted_at"],
                 "postedMinutesAgo": posted_mins,
                 "updatedMinutesAgo": edited_mins,
             }
@@ -873,6 +867,8 @@ def export_frontend_data(
                 "postId": r["post_id"],
                 "title": r["post_title"],
                 "author": r["author"],
+                "postedAt": r["posted_at"],
+                "lastEditedAt": r["post_edited_at"] or r["posted_at"],
                 "postedMinutesAgo": posted_mins,
                 "lastEditedMinutesAgo": edited_mins,
                 "pttUrl": r["post_url"],
@@ -963,6 +959,7 @@ def export_frontend_data(
 
     listings_payload = {
         "generatedAt": now_dt.isoformat(),
+        "latestPostAt": latest_post_at,
         "lastSyncText": sync_label,
         "dataSource": "live",
         "posts": posts_map,
@@ -971,6 +968,7 @@ def export_frontend_data(
     }
     trends_payload = {
         "generatedAt": now_dt.isoformat(),
+        "latestPostAt": latest_post_at,
         "standardProducts": exported_products,
     }
 
@@ -984,6 +982,7 @@ def export_frontend_data(
     combined_js_payload = {
         "DATA_SOURCE": "live",
         "GENERATED_AT": now_dt.isoformat(),
+        "LATEST_POST_AT": latest_post_at,
         "LAST_SYNC_TEXT": sync_label,
         "STANDARD_PRODUCTS": exported_products,
         "POSTS": posts_map,

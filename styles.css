@@ -2493,3 +2493,68 @@ html[data-theme="dark"] .btn-ptt {
     font-size: 20px;
   }
 }
+
+/* ---------- 看板唯讀／長時間無新貼文自動提醒條 ---------- */
+.board-status-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  background: var(--status-pend-bg);
+  border: 1px solid rgba(180, 83, 9, 0.28);
+  color: var(--status-pend-text);
+}
+
+html[data-theme="dark"] .board-status-banner {
+  border-color: rgba(252, 211, 77, 0.35);
+}
+
+.board-status-banner.hidden {
+  display: none;
+}
+
+.board-status-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.board-status-icon {
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.board-status-text {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.board-status-close {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  opacity: 0.8;
+}
+
+.board-status-close:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.live-dot.is-quiet {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+}

@@ -175,6 +175,15 @@
   </header>
 
   <main class="container page-content">
+    <!-- 看板唯讀／長時間無新貼文自動提醒條（有新貼文時自動隱藏） -->
+    <div id="board-status-banner" class="board-status-banner hidden" role="status" aria-live="polite">
+      <div class="board-status-content">
+        <span class="board-status-icon" aria-hidden="true">ℹ️</span>
+        <p id="board-status-text" class="board-status-text"></p>
+      </div>
+      <button type="button" id="board-status-close" class="board-status-close" title="關閉提醒" aria-label="關閉看板狀態提醒">✕</button>
+    </div>
+
     <!-- 熱門商品價格曲線總覽面板 -->
     <section class="panel trend-hero" aria-label="商品價格曲線分析">
       <div class="trend-hero-header">

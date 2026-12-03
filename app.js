@@ -11,6 +11,8 @@
   let LISTINGS = initialData.LISTINGS || [];
   let AFFILIATE_DEALS = initialData.AFFILIATE_DEALS || [];
   let LAST_SYNC_TEXT = initialData.LAST_SYNC_TEXT || "模擬資料";
+  let GENERATED_AT = initialData.GENERATED_AT || null;
+  let LATEST_POST_AT = initialData.LATEST_POST_AT || null;
 
   function pickDefaultHeroProductId() {
     if (STANDARD_PRODUCTS["fm-milk-936"]) return "fm-milk-936";
@@ -111,7 +113,42 @@
     });
   }
 
+  function getLiveMinutesAgo(isoStr, fallbackMins, snapshotAgeMins = 0) {
+    if (isoStr) {
+      const ts = Date.parse(isoStr);
+      if (!Number.isNaN(ts)) {
+        return Math.max(1, Math.floor((Date.now() - ts) / 60000));
+      }
+    }
+    const base = Number.isFinite(fallbackMins) ? fallbackMins : 0;
+    return Math.max(1, Math.round(base + snapshotAgeMins));
+  }
+
+  function refreshLiveRelativeTimes() {
+    let snapshotAgeMins = 0;
+    if (GENERATED_AT) {
+      const genTs = Date.parse(GENERATED_AT);
+      if (!Number.isNaN(genTs)) {
+        snapshotAgeMins = Math.max(0, Math.floor((Date.now() - genTs) / 60000));
+      }
+    }
+
+    LISTINGS.forEach((item) => {
+      item.postedMinutesAgo = getLiveMinutesAgo(item.postedAt, item.postedMinutesAgo, snapshotAgeMins);
+    });
+
+    Object.values(POSTS).forEach((post) => {
+      post.postedMinutesAgo = getLiveMinutesAgo(post.postedAt, post.postedMinutesAgo, snapshotAgeMins);
+      post.lastEditedMinutesAgo = getLiveMinutesAgo(
+        post.lastEditedAt,
+        post.lastEditedMinutesAgo,
+        snapshotAgeMins
+      );
+    });
+  }
+
   normalizeRateProductsInPlace();
+  refreshLiveRelativeTimes();
 
   function roundByDecimals(val, decimals) {
     if (decimals <= 0) return Math.round(val);
@@ -130,9 +167,48 @@
 
   function formatMinutesAgo(mins) {
     if (mins < 60) return `${mins} 分鐘前`;
+    if (mins >= 1440) {
+      const days = Math.floor(mins / 1440);
+      return `${days} 天前`;
+    }
     const hours = Math.floor(mins / 60);
     const rem = mins % 60;
     return rem > 0 ? `${hours} 小時 ${rem} 分前` : `${hours} 小時前`;
+  }
+
+  function renderBoardStatusBanner() {
+    const banner = document.getElementById("board-status-banner");
+    const textEl = document.getElementById("board-status-text");
+    const liveDot = document.querySelector(".status-pill .live-dot");
+    if (!banner || !textEl) return;
+
+    let newestAgeMins = null;
+    if (LATEST_POST_AT) {
+      const ts = Date.parse(LATEST_POST_AT);
+      if (!Number.isNaN(ts)) {
+        newestAgeMins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      }
+    }
+    if (newestAgeMins === null && LISTINGS.length > 0) {
+      newestAgeMins = Math.min(...LISTINGS.map((x) => x.postedMinutesAgo || 0));
+    }
+
+    // 若最新交易文已超過 12 小時未更新（例如看板唯讀中），自動顯示溫和提醒
+    const isQuiet = newestAgeMins !== null && newestAgeMins >= 720;
+    if (liveDot) {
+      liveDot.classList.toggle("is-quiet", isQuiet);
+    }
+
+    if (isQuiet) {
+      const ageLabel =
+        newestAgeMins >= 1440
+          ? `約 ${Math.floor(newestAgeMins / 1440)} 天`
+          : `約 ${Math.floor(newestAgeMins / 60)} 小時`;
+      textEl.textContent = `目前 PTT e-coupon 看板暫時唯讀或無新交易文（最新交易文距今 ${ageLabel}）。下方仍保留最近一期歷史行情曲線與最後同步庫存供比價參考，待看板恢復發文後將自動恢復即時同步。`;
+      banner.classList.remove("hidden");
+    } else {
+      banner.classList.add("hidden");
+    }
   }
 
   function getHistorySlice(product, days) {
@@ -1219,8 +1295,11 @@
       POSTS = listJson.posts || {};
       AFFILIATE_DEALS = listJson.affiliateDeals || AFFILIATE_DEALS;
       LAST_SYNC_TEXT = listJson.lastSyncText || LAST_SYNC_TEXT;
+      GENERATED_AT = listJson.generatedAt || GENERATED_AT;
+      LATEST_POST_AT = listJson.latestPostAt || trendJson.latestPostAt || LATEST_POST_AT;
       STANDARD_PRODUCTS = trendJson.standardProducts || {};
       normalizeRateProductsInPlace();
+      refreshLiveRelativeTimes();
       statsCache.clear();
       dealCache.clear();
       state.heroProductId = pickDefaultHeroProductId();
@@ -1369,6 +1448,16 @@
       });
     }
 
+    // 看板唯讀提醒條關閉按鈕
+    const boardBanner = document.getElementById("board-status-banner");
+    const boardBannerClose = document.getElementById("board-status-close");
+    if (boardBanner && boardBannerClose) {
+      boardBannerClose.addEventListener("click", () => {
+        boardBanner.classList.add("hidden");
+      });
+    }
+
+    renderBoardStatusBanner();
     renderHeroTrend();
     renderCategories();
     renderListings();

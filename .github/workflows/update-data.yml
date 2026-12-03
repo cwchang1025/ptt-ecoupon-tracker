@@ -57,7 +57,11 @@ jobs:
         run: |
           PAGES="${{ github.event.inputs.pages || '3' }}"
           LIMIT="${{ github.event.inputs.parse_limit || '25' }}"
-          python backend/run_pipeline.py --pages "$PAGES" --parse-limit "$LIMIT"
+          EXTRA_FLAGS=""
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            EXTRA_FLAGS="--skip-export-if-idle"
+          fi
+          python backend/run_pipeline.py --pages "$PAGES" --parse-limit "$LIMIT" $EXTRA_FLAGS
 
       - name: Save updated SQLite database to Actions cache
         uses: actions/cache/save@v4
