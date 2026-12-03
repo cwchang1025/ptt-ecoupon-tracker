@@ -66,14 +66,14 @@ jobs:
           path: backend/data/ecoupon.db
           key: ecoupon-db-${{ github.run_id }}
 
-      - name: Commit and push exported static JSON
+      - name: Commit and push exported static data and SEO pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/listings.json data/trends.json data/live-data.js
+          git add data/listings.json data/trends.json data/live-data.js p/ sitemap.xml
           if git diff --cached --quiet; then
             echo "No data changes to commit."
           else
-            git commit -m "chore(data): update e-coupon listings and price trends"
+            git commit -m "chore(data): update e-coupon listings, trends, and SEO pages"
             git push
           fi

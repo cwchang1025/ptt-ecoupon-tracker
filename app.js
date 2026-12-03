@@ -1096,8 +1096,22 @@
 
   async function init() {
     await tryLoadRemoteJson();
-    if (!state.heroProductId) {
+
+    // 支援 URL 參數深層連結：?product=<id>&q=<關鍵字>&brand=<品牌>
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramProduct = urlParams.get("product");
+    const paramQuery = urlParams.get("q");
+    const paramBrand = urlParams.get("brand");
+    if (paramProduct && STANDARD_PRODUCTS[paramProduct]) {
+      state.heroProductId = paramProduct;
+    } else if (!state.heroProductId) {
       state.heroProductId = pickDefaultHeroProductId();
+    }
+    if (paramBrand && CATEGORIES.includes(paramBrand)) {
+      state.category = paramBrand;
+    }
+    if (paramQuery) {
+      state.search = paramQuery.trim();
     }
 
     const availableCount = LISTINGS.filter((x) => x.status === "available").length;
@@ -1115,6 +1129,9 @@
 
     // 搜尋輸入與 "/" 快速聚焦（致敬 PTT 搜尋習慣）
     const searchInput = document.getElementById("search-input");
+    if (state.search) {
+      searchInput.value = state.search;
+    }
     searchInput.addEventListener("input", (e) => {
       state.search = e.target.value;
       renderCategories();
