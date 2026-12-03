@@ -1,0 +1,11 @@
+# 排除不需對外作為靜態網頁發布的後端與專案設定檔（Cloudflare Workers Static Assets）
+backend/
+.github/
+.git/
+.gitignore
+.assetsignore
+README.md
+*.env
+*.db
+*.db-wal
+*.db-shm
