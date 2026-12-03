@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T15:05:14.829024+08:00",
+  "generatedAt": "2026-12-03T15:57:25.885126+08:00",
   "standardProducts": {
     "711-latte-m": {
       "id": "711-latte-m",
@@ -514,7 +514,7 @@
           "avg": 4.0,
           "p75": 4.0,
           "max": 4.0,
-          "count": 1,
+          "count": 4,
           "excluded": 0
         },
         {
@@ -567,7 +567,7 @@
           "p75": 500.0,
           "max": 500.0,
           "count": 1,
-          "excluded": 0
+          "excluded": 3
         },
         {
           "date": "11/19",
