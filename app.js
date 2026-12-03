@@ -60,6 +60,59 @@
       .replace(/"/g, "&quot;");
   }
 
+  function isRateProduct(product) {
+    return Boolean(product && (product.higherIsBetter || product.priceType === "rate"));
+  }
+
+  function formatRateNum(val) {
+    const rounded = Number(Number(val).toFixed(1));
+    return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+  }
+
+  // 若載入到舊版 per1k 的全家點數資料（尚未等到下一次排程同步），前端即時換算為 1:XXX 匯率
+  function normalizeRateProductsInPlace() {
+    const fm = STANDARD_PRODUCTS["fm-points"];
+    if (fm && fm.priceType === "per1k") {
+      const toRate = (v) => (v && v > 0 ? Number((1000 / v).toFixed(1)) : null);
+      fm.name = "全家 Fa 點（點數匯率 1:XXX，越高越划算）";
+      fm.shortName = "全家點數（匯率）";
+      fm.priceType = "rate";
+      fm.higherIsBetter = true;
+      fm.unit = "點/元";
+      fm.pricePrefix = "1:";
+      fm.priceSuffix = "";
+      fm.decimals = 1;
+      fm.dealThreshold = 2.0;
+      fm.history = (fm.history || [])
+        .map((d) => {
+          const rMax = toRate(d.min);
+          const rMin = toRate(d.max);
+          const rAvg = toRate(d.avg);
+          if (rMax == null || rMin == null || rAvg == null) return null;
+          return { ...d, min: rMin, avg: rAvg, max: rMax, median: rAvg };
+        })
+        .filter(Boolean);
+    }
+
+    LISTINGS.forEach((item) => {
+      if (
+        item.standardProductId === "fm-points" &&
+        item.priceType === "per1k" &&
+        item.currency !== "P_COIN" &&
+        item.currency !== "OP_POINT" &&
+        item.unitPriceValue > 0
+      ) {
+        const rateVal = Number((1000 / item.unitPriceValue).toFixed(1));
+        item.priceType = "rate";
+        item.price = rateVal;
+        item.unitPriceValue = rateVal;
+        item.priceDisplay = `1:${formatRateNum(rateVal)}`;
+      }
+    });
+  }
+
+  normalizeRateProductsInPlace();
+
   function roundByDecimals(val, decimals) {
     if (decimals <= 0) return Math.round(val);
     return Number(val.toFixed(decimals));
@@ -67,6 +120,9 @@
 
   function formatProductPrice(product, value) {
     if (value == null || Number.isNaN(value)) return "—";
+    if (isRateProduct(product)) {
+      return `1:${formatRateNum(value)}`;
+    }
     const numStr =
       product.decimals > 0 ? Number(value).toFixed(product.decimals) : Math.round(value);
     return `${product.pricePrefix || ""}${numStr}${product.priceSuffix || ""}`;
@@ -110,10 +166,18 @@
       (item) => item.standardProductId === productId && item.status === "available"
     );
 
+    const higherBetter = isRateProduct(product);
     let bestOffer = null;
     if (liveOffers.length > 0) {
       bestOffer = liveOffers.reduce(
-        (best, cur) => (cur.unitPriceValue < best.unitPriceValue ? cur : best),
+        (best, cur) =>
+          higherBetter
+            ? cur.unitPriceValue > best.unitPriceValue
+              ? cur
+              : best
+            : cur.unitPriceValue < best.unitPriceValue
+            ? cur
+            : best,
         liveOffers[0]
       );
     }
@@ -132,7 +196,7 @@
     return result;
   }
 
-  // 計算單一商品與近 7 天加權均價的差異（全站統一：越低越划算）
+  // 計算單一商品與近 7 天加權均價的差異（一般品項越低越划算；匯率品項 1:XXX 越高越划算）
   function getDealInfo(item) {
     if (!item.standardProductId) return null;
     if (dealCache.has(item.id)) return dealCache.get(item.id);
@@ -141,29 +205,36 @@
     if (!stats7) return null;
 
     const product = stats7.product;
-    const rawDiff = stats7.avg - item.unitPriceValue;
+    const higherBetter = isRateProduct(product);
+    const rawDiff = higherBetter
+      ? item.unitPriceValue - stats7.avg
+      : stats7.avg - item.unitPriceValue;
     const roundedDiff = roundByDecimals(rawDiff, product.decimals);
     const threshold = product.dealThreshold ?? (product.decimals > 0 ? 0.5 : 1);
 
     const isAvailable = item.status === "available";
     const isGoodDeal = isAvailable && roundedDiff >= threshold;
-    const isAboveAvg = roundedDiff <= -threshold;
+    const isWorseThanAvg = roundedDiff <= -threshold;
 
-    const absStr =
-      product.decimals > 0
-        ? Math.abs(roundedDiff).toFixed(product.decimals)
-        : String(Math.round(Math.abs(roundedDiff)));
+    const absStr = higherBetter
+      ? formatRateNum(Math.abs(roundedDiff))
+      : product.decimals > 0
+      ? Math.abs(roundedDiff).toFixed(product.decimals)
+      : String(Math.round(Math.abs(roundedDiff)));
 
     let label = "符合均價";
-    if (product.priceType === "discount") {
+    if (higherBetter) {
+      if (roundedDiff >= threshold) label = `優於均價 +${absStr}點`;
+      else if (isWorseThanAvg) label = `差於均價 -${absStr}點`;
+    } else if (product.priceType === "discount") {
       if (roundedDiff >= threshold) label = `低於均價 -${absStr}折`;
-      else if (isAboveAvg) label = `高於均價 +${absStr}折`;
+      else if (isWorseThanAvg) label = `高於均價 +${absStr}折`;
     } else if (product.priceType === "per1k") {
       if (roundedDiff >= threshold) label = `低於均價 -$${absStr}/千點`;
-      else if (isAboveAvg) label = `高於均價 +$${absStr}/千點`;
+      else if (isWorseThanAvg) label = `高於均價 +$${absStr}/千點`;
     } else {
       if (roundedDiff >= threshold) label = `低於均價 -$${absStr}`;
-      else if (isAboveAvg) label = `高於均價 +$${absStr}`;
+      else if (isWorseThanAvg) label = `高於均價 +$${absStr}`;
     }
 
     const info = {
@@ -171,7 +242,7 @@
       avg7Display: formatProductPrice(product, stats7.avg),
       diff: roundedDiff,
       isGoodDeal,
-      isAboveAvg,
+      isAboveAvg: isWorseThanAvg,
       label,
       dealRatio: stats7.avg > 0 ? roundedDiff / stats7.avg : 0,
     };
@@ -185,9 +256,10 @@
 
   function getPriceGroupOrder(item) {
     if (item.priceType === "cash") return 0;
-    if (item.priceType === "per1k") return 1;
-    if (item.priceType === "discount") return 2;
-    return 3;
+    if (item.priceType === "rate") return 1;
+    if (item.priceType === "per1k") return 2;
+    if (item.priceType === "discount") return 3;
+    return 4;
   }
 
   // ---------- 互動式 SVG 價格曲線圖（最高 / 平均 / 最低） ----------
@@ -222,10 +294,11 @@
     }
 
     const { product, slice } = stats;
+    const higherBetter = isRateProduct(product);
     const width = options.width || Math.max(260, Math.round(container.clientWidth || 680));
     const height = options.height || Math.max(145, Math.round(container.clientHeight || 175));
     const isNarrow = width < 460;
-    const isLongPrice = (product.priceSuffix || "").length >= 2;
+    const isLongPrice = (product.priceSuffix || "").length >= 2 || higherBetter;
     const pad = isNarrow
       ? { top: 14, right: 10, bottom: 26, left: isLongPrice ? 58 : 42 }
       : { top: 12, right: 16, bottom: 24, left: isLongPrice ? 66 : 50 };
@@ -234,7 +307,7 @@
 
     const rawMin = Math.min(...slice.map((d) => d.min));
     const rawMax = Math.max(...slice.map((d) => d.max));
-    const minSpan = product.decimals >= 2 ? 0.2 : product.decimals === 1 ? 1 : 4;
+    const minSpan = higherBetter ? 6 : product.decimals >= 2 ? 0.2 : product.decimals === 1 ? 1 : 4;
     const span = Math.max(rawMax - rawMin, minSpan);
     const yMin = rawMin - span * 0.14;
     const yMax = rawMax + span * 0.14;
@@ -286,21 +359,27 @@
     const minPts = slice.map((d, i) => `${xAt(i).toFixed(1)},${yAt(d.min).toFixed(1)}`);
     const bandPath = `M ${maxPts.join(" L ")} L ${minPts.slice().reverse().join(" L ")} Z`;
 
+    // 匯率型（1:XXX）越高越划算：上方高點線畫綠色、下方低點線畫紅色
+    const topLineClass = higherBetter ? "chart-line-min" : "chart-line-max";
+    const botLineClass = higherBetter ? "chart-line-max" : "chart-line-min";
+    const topDotColor = higherBetter ? "var(--min-color)" : "var(--max-color)";
+    const botDotColor = higherBetter ? "var(--max-color)" : "var(--min-color)";
+
     container.innerHTML = `
       <svg class="price-chart-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${escapeHtml(
         product.shortName
-      )} 近 ${days} 天最高、平均、最低價格曲線">
+      )} 近 ${days} 天歷史行情曲線">
         ${gridSvg}
         ${xAxisSvg}
         <path class="chart-band-path" d="${bandPath}" />
-        <polyline class="chart-line-max" points="${maxPts.join(" ")}" />
-        <polyline class="chart-line-min" points="${minPts.join(" ")}" />
+        <polyline class="${topLineClass}" points="${maxPts.join(" ")}" />
+        <polyline class="${botLineClass}" points="${minPts.join(" ")}" />
         <polyline class="chart-line-avg" points="${avgPts.join(" ")}" />
 
         <line class="chart-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" />
-        <circle class="hover-dot-max" r="4.5" fill="var(--max-color)" stroke="var(--surface)" stroke-width="2" style="opacity:0; pointer-events:none;" />
+        <circle class="hover-dot-max" r="4.5" fill="${topDotColor}" stroke="var(--surface)" stroke-width="2" style="opacity:0; pointer-events:none;" />
         <circle class="hover-dot-avg" r="5" fill="var(--avg-color)" stroke="var(--surface)" stroke-width="2" style="opacity:0; pointer-events:none;" />
-        <circle class="hover-dot-min" r="4.5" fill="var(--min-color)" stroke="var(--surface)" stroke-width="2" style="opacity:0; pointer-events:none;" />
+        <circle class="hover-dot-min" r="4.5" fill="${botDotColor}" stroke="var(--surface)" stroke-width="2" style="opacity:0; pointer-events:none;" />
 
         <rect class="chart-hit-area" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor: crosshair;" />
       </svg>
@@ -348,15 +427,15 @@
           <span class="muted-small">${d.count} 筆樣本</span>
         </div>
         <div class="tooltip-row">
-          <span style="color: var(--max-color);">● 最高價</span>
+          <span style="color: ${topDotColor};">● ${higherBetter ? "最高匯率（最划算）" : "最高價"}</span>
           <strong>${escapeHtml(formatProductPrice(product, d.max))}</strong>
         </div>
         <div class="tooltip-row">
-          <span style="color: var(--avg-color);">● 平均價</span>
+          <span style="color: var(--avg-color);">● ${higherBetter ? "平均匯率" : "平均價"}</span>
           <strong>${escapeHtml(formatProductPrice(product, d.avg))}</strong>
         </div>
         <div class="tooltip-row">
-          <span style="color: var(--min-color);">● 最低價</span>
+          <span style="color: ${botDotColor};">● ${higherBetter ? "最低匯率" : "最低價"}</span>
           <strong>${escapeHtml(formatProductPrice(product, d.min))}</strong>
         </div>
       `;
@@ -412,30 +491,56 @@
 
   function renderKpiCards(container, stats, days) {
     const { product, min, avg, max, totalSamples, liveOffers, bestOffer } = stats;
+    const higherBetter = isRateProduct(product);
     const hasCashRetail = product.priceType === "cash" && product.retailPrice != null;
 
-    const minShortSub = hasCashRetail
+    const bestVal = higherBetter ? max : min;
+    const worstVal = higherBetter ? min : max;
+
+    const bestLabelFull = higherBetter ? `近 ${days} 天最高匯率` : `近 ${days} 天最低價`;
+    const bestLabelShort = higherBetter ? `${days}天最高` : `${days}天最低`;
+    const bestFullSub = higherBetter ? "區間內最划算匯率" : "區間內出現的最低報價";
+    const bestShortSub = hasCashRetail
       ? `約 ${Math.round((min / product.retailPrice) * 100)} 折`
+      : higherBetter
+      ? "最划算"
       : "區間低點";
-    const maxFullSub = hasCashRetail ? `原價參考 $${product.retailPrice}` : "區間內最高掛單價";
-    const maxShortSub = hasCashRetail ? `原價 $${product.retailPrice}` : "區間高點";
+
+    const avgLabelFull = higherBetter ? `近 ${days} 天平均匯率` : `近 ${days} 天加權均價`;
+    const avgLabelShort = higherBetter ? `${days}天均率` : `${days}天均價`;
+
+    const worstLabelFull = higherBetter ? `近 ${days} 天最低匯率` : `近 ${days} 天最高價`;
+    const worstLabelShort = higherBetter ? `${days}天最低` : `${days}天最高`;
+    const worstFullSub = hasCashRetail
+      ? `原價參考 $${product.retailPrice}`
+      : higherBetter
+      ? "區間內最低掛單匯率"
+      : "區間內最高掛單價";
+    const worstShortSub = hasCashRetail
+      ? `原價 $${product.retailPrice}`
+      : higherBetter
+      ? "區間低點"
+      : "區間高點";
+
+    const liveLabelFull = higherBetter ? "目前架上最高匯率" : "目前架上最低價";
+    const liveLabelShort = higherBetter ? "架上最高" : "架上最低";
 
     container.innerHTML = `
       <div class="kpi-card kpi-min">
         <div class="kpi-label">
-          <span class="kpi-label-full">近 ${days} 天最低價</span>
-          <span class="kpi-label-short">${days}天最低</span>
+          <span class="kpi-label-full">${bestLabelFull}</span>
+          <span class="kpi-label-short">${bestLabelShort}</span>
         </div>
-        <div class="kpi-value num">${escapeHtml(formatProductPrice(product, min))}</div>
+        <div class="kpi-value num">${escapeHtml(formatProductPrice(product, bestVal))}</div>
         <div class="kpi-sub">
-          <span class="kpi-sub-full">區間內出現的最低報價</span>
-          <span class="kpi-sub-short num">${minShortSub}</span>
+          <span class="kpi-sub-full">${bestFullSub}</span>
+          <span class="kpi-sub-short num">${bestShortSub}</span>
         </div>
       </div>
       <div class="kpi-card kpi-avg">
         <div class="kpi-label">
-          <span class="kpi-label-full">近 ${days} 天加權均價</span>
-          <span class="kpi-label-short">${days}天均價</span>
+          <span class="kpi-label-full">${avgLabelFull}</span>
+          <span class="kpi-label-short">${avgLabelShort}</span>
         </div>
         <div class="kpi-value num">${escapeHtml(formatProductPrice(product, avg))}</div>
         <div class="kpi-sub">
@@ -445,19 +550,19 @@
       </div>
       <div class="kpi-card kpi-max">
         <div class="kpi-label">
-          <span class="kpi-label-full">近 ${days} 天最高價</span>
-          <span class="kpi-label-short">${days}天最高</span>
+          <span class="kpi-label-full">${worstLabelFull}</span>
+          <span class="kpi-label-short">${worstLabelShort}</span>
         </div>
-        <div class="kpi-value num">${escapeHtml(formatProductPrice(product, max))}</div>
+        <div class="kpi-value num">${escapeHtml(formatProductPrice(product, worstVal))}</div>
         <div class="kpi-sub">
-          <span class="kpi-sub-full">${maxFullSub}</span>
-          <span class="kpi-sub-short num">${maxShortSub}</span>
+          <span class="kpi-sub-full">${worstFullSub}</span>
+          <span class="kpi-sub-short num">${worstShortSub}</span>
         </div>
       </div>
       <div class="kpi-card kpi-live">
         <div class="kpi-label">
-          <span class="kpi-label-full">目前架上最低價</span>
-          <span class="kpi-label-short">架上最低</span>
+          <span class="kpi-label-full">${liveLabelFull}</span>
+          <span class="kpi-label-short">${liveLabelShort}</span>
         </div>
         <div class="kpi-value num">${
           bestOffer ? escapeHtml(bestOffer.priceDisplay) : "無貨"
@@ -468,6 +573,25 @@
         </div>
       </div>
     `;
+  }
+
+  function updateChartLegend(legendEl, higherBetter) {
+    if (!legendEl) return;
+    if (higherBetter) {
+      legendEl.innerHTML = `
+        <span class="legend-item"><i class="swatch swatch-min"></i>最高匯率</span>
+        <span class="legend-item"><i class="swatch swatch-avg"></i>平均匯率</span>
+        <span class="legend-item"><i class="swatch swatch-max"></i>最低匯率</span>
+        <span class="legend-item"><i class="swatch swatch-band"></i>匯率區間</span>
+      `;
+    } else {
+      legendEl.innerHTML = `
+        <span class="legend-item"><i class="swatch swatch-max"></i>最高價</span>
+        <span class="legend-item"><i class="swatch swatch-avg"></i>平均價</span>
+        <span class="legend-item"><i class="swatch swatch-min"></i>最低價</span>
+        <span class="legend-item"><i class="swatch swatch-band"></i>價格區間</span>
+      `;
+    }
   }
 
   function renderHeroTrend() {
@@ -510,6 +634,7 @@
     const stats = computeProductStats(state.heroProductId, state.heroDays);
     if (!stats) return;
     titleEl.textContent = stats.product.name;
+    updateChartLegend(document.querySelector(".trend-hero .chart-legend"), isRateProduct(stats.product));
     renderKpiCards(kpiEl, stats, state.heroDays);
     renderPriceChart(chartEl, state.heroProductId, state.heroDays);
   }
@@ -587,12 +712,14 @@
       if (state.sort === "newest") return a.postedMinutesAgo - b.postedMinutesAgo;
 
       if (state.sort === "price-asc" || state.sort === "price-desc") {
-        // 先按計價類型分組（現金單價優先，避免每千點、折數與現金元混排失真）
+        // 先按計價類型分組（現金單價優先，避免匯率、每千點、折數與現金元混排失真）
         const groupDiff = getPriceGroupOrder(a) - getPriceGroupOrder(b);
         if (groupDiff !== 0) return groupDiff;
-        return state.sort === "price-asc"
-          ? a.unitPriceValue - b.unitPriceValue
-          : b.unitPriceValue - a.unitPriceValue;
+        const isRate = a.priceType === "rate";
+        if (state.sort === "price-asc") {
+          return isRate ? b.unitPriceValue - a.unitPriceValue : a.unitPriceValue - b.unitPriceValue;
+        }
+        return isRate ? a.unitPriceValue - b.unitPriceValue : b.unitPriceValue - a.unitPriceValue;
       }
 
       if (state.sort === "expiry") return b.expiryDaysLeft - a.expiryDaysLeft;
@@ -871,7 +998,10 @@
     modalEyebrow.textContent = `${product.brand}・歷史價格曲線與同款比價`;
     modalTitle.textContent = product.name;
 
-    const sortedOffers = [...liveOffers].sort((a, b) => a.unitPriceValue - b.unitPriceValue);
+    const higherBetter = isRateProduct(product);
+    const sortedOffers = [...liveOffers].sort((a, b) =>
+      higherBetter ? b.unitPriceValue - a.unitPriceValue : a.unitPriceValue - b.unitPriceValue
+    );
 
     const offersHtml =
       sortedOffers.length > 0
@@ -939,11 +1069,18 @@
 
       <div class="chart-card">
         <div class="chart-legend-row">
-          <div class="chart-legend">
-            <span class="legend-item"><i class="swatch swatch-max"></i>最高價</span>
-            <span class="legend-item"><i class="swatch swatch-avg"></i>平均價</span>
-            <span class="legend-item"><i class="swatch swatch-min"></i>最低價</span>
-            <span class="legend-item"><i class="swatch swatch-band"></i>價格區間帶</span>
+          <div class="chart-legend" id="modal-chart-legend">
+            ${
+              higherBetter
+                ? `<span class="legend-item"><i class="swatch swatch-min"></i>最高匯率</span>
+                   <span class="legend-item"><i class="swatch swatch-avg"></i>平均匯率</span>
+                   <span class="legend-item"><i class="swatch swatch-max"></i>最低匯率</span>
+                   <span class="legend-item"><i class="swatch swatch-band"></i>匯率區間帶</span>`
+                : `<span class="legend-item"><i class="swatch swatch-max"></i>最高價</span>
+                   <span class="legend-item"><i class="swatch swatch-avg"></i>平均價</span>
+                   <span class="legend-item"><i class="swatch swatch-min"></i>最低價</span>
+                   <span class="legend-item"><i class="swatch swatch-band"></i>價格區間帶</span>`
+            }
           </div>
         </div>
         <div class="chart-stage" id="modal-chart-container"></div>
@@ -1083,6 +1220,7 @@
       AFFILIATE_DEALS = listJson.affiliateDeals || AFFILIATE_DEALS;
       LAST_SYNC_TEXT = listJson.lastSyncText || LAST_SYNC_TEXT;
       STANDARD_PRODUCTS = trendJson.standardProducts || {};
+      normalizeRateProductsInPlace();
       statsCache.clear();
       dealCache.clear();
       state.heroProductId = pickDefaultHeroProductId();

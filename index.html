@@ -64,10 +64,10 @@
           },
           {
             "@type": "Question",
-            "name": "為什麼全家點數顯示「元/千點」（例如 1:250 = $4.00/千點）？",
+            "name": "全家點數的匯率（例如 1:250）怎麼看？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "PTT e-coupon 常見寫法為「1:250」（1 元換 250 點），數值越大反而越便宜，與一般現金單價方向相反。本站統一換算為「每千點價格（元/千點）」，全站一致採用數值越低越划算，方便直接對照歷史曲線。"
+              "text": "全家點數採用 PTT e-coupon 最直覺的「1:XXX」匯率格式（1 元新台幣可兌換的點數），例如 1:250 代表 1 元換 250 點。匯率數值越高越划算，系統會自動標記優於近 7 天平均匯率的現貨，並將最高匯率（最划算）以綠線呈現。"
             }
           },
           {
@@ -290,8 +290,8 @@
             <h3>🧭 行情判讀與查詢技巧</h3>
           </div>
           <ul class="guide-mini-list">
-            <li><strong>🔥 低於均價：</strong>與近 7 天常態加權均價相比達門檻之現貨。</li>
-            <li><strong>點數換算：</strong>全家點數（如 1:250）統一換算為 <code>元/千點</code>，越低越划算。</li>
+            <li><strong>🔥 優於均價：</strong>與近 7 天常態加權均價相比達門檻之現貨。</li>
+            <li><strong>全家點數匯率：</strong>採 PTT 習慣的 <code>1:250</code> 格式（越高越划算），圖表綠線代表最高匯率。</li>
             <li><strong>離群過濾：</strong>即期品、限全收與極端報價不計入歷史行情曲線。</li>
             <li><strong>快速搜尋：</strong>按鍵盤 <code>/</code> 可立即聚焦搜尋框查詢商品或賣家。</li>
           </ul>
@@ -358,7 +358,7 @@
           <div class="seo-link-group">
             <h3>點數與即享券折數</h3>
             <div class="seo-pill-list">
-              <a class="seo-pill" href="/p/fm-points.html">全家 Fa 點（每千點）</a>
+              <a class="seo-pill" href="/p/fm-points.html">全家 Fa 點（點數匯率）</a>
               <a class="seo-pill" href="/p/fm-giftcard.html">全家禮物卡／錢包</a>
               <a class="seo-pill" href="/p/711-happycard.html">統一雲端開心卡</a>
               <a class="seo-pill" href="/p/711-openpoint.html">7-11 OPENPOINT 點數</a>
@@ -388,8 +388,8 @@
             <p>系統每 30 分鐘透過自動化排程同步 PTT e-coupon 最新交易文章，並同步偵測標題改為「已售出／售完」或賣家推文更新狀態，過濾已結束交易的品項。</p>
           </details>
           <details class="faq-item">
-            <summary>為什麼全家點數顯示「元/千點」（例如 1:250 = $4.00/千點）？</summary>
-            <p>PTT e-coupon 常見寫法為「1:250」（1 元換 250 點），數值越大反而越便宜，與一般現金單價方向相反。本站統一換算為「每千點價格（元/千點）」，全站一致採用數值越低越划算，方便直接對照歷史曲線。</p>
+            <summary>全家點數的匯率（例如 1:250）怎麼看？</summary>
+            <p>全家點數採用 PTT e-coupon 最直覺的「1:XXX」匯率格式（1 元新台幣可兌換的點數），例如 1:250 代表 1 元換 250 點。匯率數值越高越划算，系統會自動標記優於近 7 天平均匯率的現貨，並將最高匯率（最划算）以綠線呈現。</p>
           </details>
           <details class="faq-item">
             <summary>即期品、限全收或異常報價會影響歷史均價嗎？</summary>

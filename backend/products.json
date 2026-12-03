@@ -191,8 +191,8 @@
     },
     {
       "id": "fm-points",
-      "name": "全家 Fa 點（每千點價格，越低越划算）",
-      "short_name": "全家點數（每千點）",
+      "name": "全家 Fa 點（點數匯率 1:XXX，越高越划算）",
+      "short_name": "全家點數（匯率）",
       "brand": "點數/即享券",
       "price_type": "per1k",
       "unit": "元/千點",

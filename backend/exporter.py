@@ -31,6 +31,22 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_EXPORT_DIR = PROJECT_ROOT / "data"
 SITE_ORIGIN = "https://ecoupon.twdataradar.com"
 
+# 資料庫底層維持每千點單價（per1k）以利離群過濾，對外匯出時轉為 PTT 習慣的「1:XXX」匯率（越高越划算）
+RATE_DISPLAY_PRODUCT_IDS = {"fm-points"}
+
+
+def per1k_to_rate(per1k_val: Optional[float]) -> Optional[float]:
+    if per1k_val is None or per1k_val <= 0:
+        return None
+    return round(1000.0 / float(per1k_val), 1)
+
+
+def format_rate_number(rate_val: float) -> str:
+    rounded = round(float(rate_val), 1)
+    if rounded.is_integer():
+        return str(int(rounded))
+    return f"{rounded:.1f}"
+
 # 依品牌／分類對應的聯盟行銷備案池（免逐一綁單品，好維護且涵蓋冷門商品）
 BRAND_AFFILIATE_FALLBACKS: dict[str, dict[str, Any]] = {
     "全家": {
@@ -134,6 +150,8 @@ def format_price_display(
         return f"{num_str} P幣"
     if currency == "OP_POINT":
         return f"{num_str} OP"
+    if price_type == "rate":
+        return f"1:{format_rate_number(float(price))}"
     if price_type == "discount":
         return f"{float(price):.1f}折"
     if price_type == "per1k":
@@ -169,6 +187,8 @@ def days_until_expiry(expiry_date: Optional[str], ref_date: date) -> int:
 def _fmt_std_value(product: dict[str, Any], value: Optional[float]) -> str:
     if value is None:
         return "—"
+    if product.get("id") in RATE_DISPLAY_PRODUCT_IDS or product.get("priceType") == "rate" or product.get("price_type") == "rate":
+        return f"1:{format_rate_number(float(value))}"
     decimals = int(product.get("decimals", 1))
     num_str = f"{float(value):.{decimals}f}" if decimals > 0 else str(round(float(value)))
     prefix = product.get("price_prefix") or product.get("pricePrefix") or ""
@@ -215,10 +235,11 @@ def _render_product_seo_html(
     name = product["name"]
     short_name = product["short_name"]
     brand = product["brand"]
-    decimals = int(product.get("decimals", 1))
+    is_rate = pid in RATE_DISPLAY_PRODUCT_IDS
+    decimals = 1 if is_rate else int(product.get("decimals", 1))
     aliases = product.get("aliases") or []
     retail_price = product.get("retail_price")
-    price_type = product.get("price_type", "cash")
+    price_type = "rate" if is_rate else product.get("price_type", "cash")
 
     canonical_url = f"{SITE_ORIGIN}/p/{pid}.html"
     og_image_url = f"{SITE_ORIGIN}/og-cover.png"
@@ -229,17 +250,27 @@ def _render_product_seo_html(
 
     available_offers = sorted(
         [o for o in active_offers if o.get("status") == "available"],
-        key=lambda o: (o.get("unitPriceValue", 999999), o.get("postedMinutesAgo", 999999)),
+        key=lambda o: (
+            -(o.get("unitPriceValue", 0)) if is_rate else o.get("unitPriceValue", 999999),
+            o.get("postedMinutesAgo", 999999),
+        ),
     )
     best_offer = available_offers[0] if available_offers else None
 
     page_title = f"{name} PTT e-coupon 價格行情與即時庫存｜TW Data Radar"
     if s7:
-        meta_desc = (
-            f"查詢 PTT e-coupon「{name}」最新即時庫存與歷史價格走勢：近 7 天行情均價 "
-            f"{_fmt_std_value(product, s7['avg'])}（最低 {_fmt_std_value(product, s7['min'])}～"
-            f"最高 {_fmt_std_value(product, s7['max'])}），目前 {len(available_offers)} 筆販售中，自動過濾離群報價。"
-        )
+        if is_rate:
+            meta_desc = (
+                f"查詢 PTT e-coupon「{name}」最新即時庫存與歷史匯率走勢：近 7 天平均匯率 "
+                f"{_fmt_std_value(product, s7['avg'])}（最低 {_fmt_std_value(product, s7['min'])}～"
+                f"最高 {_fmt_std_value(product, s7['max'])}），目前 {len(available_offers)} 筆販售中，自動過濾離群報價。"
+            )
+        else:
+            meta_desc = (
+                f"查詢 PTT e-coupon「{name}」最新即時庫存與歷史價格走勢：近 7 天行情均價 "
+                f"{_fmt_std_value(product, s7['avg'])}（最低 {_fmt_std_value(product, s7['min'])}～"
+                f"最高 {_fmt_std_value(product, s7['max'])}），目前 {len(available_offers)} 筆販售中，自動過濾離群報價。"
+            )
     else:
         meta_desc = (
             f"查詢 PTT e-coupon「{name}」最新即時庫存與 7/14/30 天歷史價格走勢，"
@@ -302,9 +333,13 @@ def _render_product_seo_html(
 
     # KPI 4 格
     kpi_avg = _fmt_std_value(product, s7["avg"]) if s7 else "累積中"
-    kpi_min = _fmt_std_value(product, s7["min"]) if s7 else "—"
-    kpi_max = _fmt_std_value(product, s7["max"]) if s7 else "—"
+    kpi_best_range = _fmt_std_value(product, s7["max"] if is_rate else s7["min"]) if s7 else "—"
+    kpi_worst_range = _fmt_std_value(product, s7["min"] if is_rate else s7["max"]) if s7 else "—"
     kpi_best = best_offer["priceDisplay"] if best_offer else "暫無現貨"
+    kpi_avg_label = "近 7 天平均匯率" if is_rate else "近 7 天行情均價"
+    kpi_best_range_label = "近 7 天最高匯率" if is_rate else "近 7 天最低價"
+    kpi_worst_range_label = "近 7 天最低匯率" if is_rate else "近 7 天最高價"
+    kpi_live_label = "目前架上最高匯率" if is_rate else "目前架上最低報價"
     kpi_avg_sub = f"近 7 天有效樣本 {s7['samples']} 筆" if s7 else "等待新交易文同步"
     kpi_best_sub = f"目前架上 {len(available_offers)} 筆販售中"
 
@@ -312,20 +347,25 @@ def _render_product_seo_html(
     window_rows_html = []
     for label, summary in [("近 7 天", s7), ("近 14 天", s14), ("近 30 天", s30)]:
         if summary:
+            best_v = summary["max"] if is_rate else summary["min"]
+            worst_v = summary["min"] if is_rate else summary["max"]
             window_rows_html.append(
                 f"<tr>"
                 f"<td><strong>{label}</strong>（涵蓋 {summary['actual_days']} 日）</td>"
-                f"<td class=\"num\" style=\"color:var(--min-color);font-weight:700;\">{html.escape(_fmt_std_value(product, summary['min']))}</td>"
+                f"<td class=\"num\" style=\"color:var(--min-color);font-weight:700;\">{html.escape(_fmt_std_value(product, best_v))}</td>"
                 f"<td class=\"num\" style=\"color:var(--avg-color);font-weight:800;\">{html.escape(_fmt_std_value(product, summary['avg']))}</td>"
-                f"<td class=\"num\" style=\"color:var(--max-color);font-weight:700;\">{html.escape(_fmt_std_value(product, summary['max']))}</td>"
+                f"<td class=\"num\" style=\"color:var(--max-color);font-weight:700;\">{html.escape(_fmt_std_value(product, worst_v))}</td>"
                 f"<td class=\"num\">{summary['samples']} 筆</td>"
                 f"</tr>"
             )
     if window_rows_html:
+        col_best_h = "最高匯率（最划算）" if is_rate else "最低價"
+        col_avg_h = "平均匯率" if is_rate else "行情均價"
+        col_worst_h = "最低匯率" if is_rate else "最高價"
         window_section_html = (
             "<div class=\"pdp-table-wrap\">"
             "<table class=\"pdp-table\">"
-            "<thead><tr><th>統計區間</th><th class=\"num\">最低價</th><th class=\"num\">行情均價</th><th class=\"num\">最高價</th><th class=\"num\">有效樣本</th></tr></thead>"
+            f"<thead><tr><th>統計區間</th><th class=\"num\">{col_best_h}</th><th class=\"num\">{col_avg_h}</th><th class=\"num\">{col_worst_h}</th><th class=\"num\">有效樣本</th></tr></thead>"
             f"<tbody>{''.join(window_rows_html)}</tbody>"
             "</table></div>"
         )
@@ -339,19 +379,24 @@ def _render_product_seo_html(
     if recent_daily:
         daily_rows = []
         for d in recent_daily:
+            best_d = d.get("max") if is_rate else d.get("min")
+            worst_d = d.get("min") if is_rate else d.get("max")
             daily_rows.append(
                 f"<tr>"
                 f"<td class=\"num\">{html.escape(d.get('fullDate') or d.get('date', ''))}</td>"
-                f"<td class=\"num\" style=\"color:var(--min-color);font-weight:700;\">{html.escape(_fmt_std_value(product, d.get('min')))}</td>"
+                f"<td class=\"num\" style=\"color:var(--min-color);font-weight:700;\">{html.escape(_fmt_std_value(product, best_d))}</td>"
                 f"<td class=\"num\" style=\"color:var(--avg-color);font-weight:800;\">{html.escape(_fmt_std_value(product, d.get('avg')))}</td>"
-                f"<td class=\"num\" style=\"color:var(--max-color);font-weight:700;\">{html.escape(_fmt_std_value(product, d.get('max')))}</td>"
+                f"<td class=\"num\" style=\"color:var(--max-color);font-weight:700;\">{html.escape(_fmt_std_value(product, worst_d))}</td>"
                 f"<td class=\"num\">{int(d.get('count') or 0)} 筆</td>"
                 f"</tr>"
             )
+        d_best_h = "當日最高匯率" if is_rate else "當日最低"
+        d_avg_h = "匯率中位數" if is_rate else "行情中位數"
+        d_worst_h = "當日最低匯率" if is_rate else "當日最高"
         daily_section_html = (
             "<div class=\"pdp-table-wrap\">"
             "<table class=\"pdp-table\">"
-            "<thead><tr><th>日期</th><th class=\"num\">當日最低</th><th class=\"num\">行情中位數</th><th class=\"num\">當日最高</th><th class=\"num\">有效樣本</th></tr></thead>"
+            f"<thead><tr><th>日期</th><th class=\"num\">{d_best_h}</th><th class=\"num\">{d_avg_h}</th><th class=\"num\">{d_worst_h}</th><th class=\"num\">有效樣本</th></tr></thead>"
             f"<tbody>{''.join(daily_rows)}</tbody>"
             "</table></div>"
         )
@@ -407,7 +452,9 @@ def _render_product_seo_html(
     else:
         retail_meta = ""
     unit_note = ""
-    if price_type == "per1k":
+    if price_type == "rate":
+        unit_note = "<span>計價單位：點數匯率 1:XXX（數值越高越划算）</span><span>·</span>"
+    elif price_type == "per1k":
         unit_note = "<span>計價單位：元／千點（數值越低越划算）</span><span>·</span>"
     elif price_type == "discount":
         unit_note = "<span>計價單位：面額折數（折數越低越划算）</span><span>·</span>"
@@ -523,22 +570,22 @@ def _render_product_seo_html(
 
       <div class="pdp-kpi-grid">
         <div class="kpi-card">
-          <span class="kpi-label">近 7 天行情均價</span>
+          <span class="kpi-label">{kpi_avg_label}</span>
           <strong class="kpi-value num" style="color:var(--avg-color);">{html.escape(kpi_avg)}</strong>
           <span class="kpi-sub">{html.escape(kpi_avg_sub)}</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">近 7 天最低價</span>
-          <strong class="kpi-value num" style="color:var(--min-color);">{html.escape(kpi_min)}</strong>
+          <span class="kpi-label">{kpi_best_range_label}</span>
+          <strong class="kpi-value num" style="color:var(--min-color);">{html.escape(kpi_best_range)}</strong>
           <span class="kpi-sub">已排除即期與異常值</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">近 7 天最高價</span>
-          <strong class="kpi-value num" style="color:var(--max-color);">{html.escape(kpi_max)}</strong>
-          <span class="kpi-sub">常態市場區間上緣</span>
+          <span class="kpi-label">{kpi_worst_range_label}</span>
+          <strong class="kpi-value num" style="color:var(--max-color);">{html.escape(kpi_worst_range)}</strong>
+          <span class="kpi-sub">{"常態市場區間下緣" if is_rate else "常態市場區間上緣"}</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">目前架上最低報價</span>
+          <span class="kpi-label">{kpi_live_label}</span>
           <strong class="kpi-value num" style="color:var(--accent);">{html.escape(kpi_best)}</strong>
           <span class="kpi-sub">{html.escape(kpi_best_sub)}</span>
         </div>
@@ -762,16 +809,31 @@ def export_frontend_data(
     for r in listing_rows:
         std = products_by_id.get(r["standard_product_id"]) if r["standard_product_id"] else None
         tags = json.loads(r["tags_json"]) if r["tags_json"] else []
-        price_val = r["unit_price_single"]
-        price_type = r["price_type"] or (std["price_type"] if std else "cash")
-        decimals = int(std["decimals"]) if std else (1 if price_type == "discount" else 1)
+        is_rate_item = (
+            r["standard_product_id"] in RATE_DISPLAY_PRODUCT_IDS
+            and r["currency"] == "TWD"
+            and r["unit_price_single"] is not None
+            and r["unit_price_single"] > 0
+        )
+        if is_rate_item:
+            price_val = per1k_to_rate(r["unit_price_single"])
+            price_type = "rate"
+            decimals = 1
+            price_prefix = "1:"
+            price_suffix = ""
+        else:
+            price_val = r["unit_price_single"]
+            price_type = r["price_type"] or (std["price_type"] if std else "cash")
+            decimals = int(std["decimals"]) if std else (1 if price_type == "discount" else 1)
+            price_prefix = std["price_prefix"] if std else "$"
+            price_suffix = std["price_suffix"] if std else ""
 
         price_display = format_price_display(
             price_val,
             price_type=price_type,
             currency=r["currency"],
-            price_prefix=std["price_prefix"] if std else "$",
-            price_suffix=std["price_suffix"] if std else "",
+            price_prefix=price_prefix,
+            price_suffix=price_suffix,
             decimals=decimals,
         )
 
@@ -836,21 +898,48 @@ def export_frontend_data(
             continue
         stat_rows = list(reversed(stat_rows))
 
-        history = [
-            {
-                "date": sr["stat_date"][5:].replace("-", "/"),
-                "fullDate": sr["stat_date"],
-                "min": sr["min_price"],
-                "p25": sr["p25"],
-                "median": sr["median"],
-                "avg": sr["median"] if sr["median"] is not None else sr["avg_price"],
-                "p75": sr["p75"],
-                "max": sr["max_price"],
-                "count": sr["n_used"],
-                "excluded": sr["n_excluded"],
-            }
-            for sr in stat_rows
-        ]
+        is_rate_prod = p["id"] in RATE_DISPLAY_PRODUCT_IDS
+        if is_rate_prod:
+            history = []
+            for sr in stat_rows:
+                # 倒數換算：per1k 越小（越便宜）-> 匯率 1:XXX 越高（越划算）
+                r_max = per1k_to_rate(sr["min_price"])
+                r_min = per1k_to_rate(sr["max_price"])
+                r_avg = per1k_to_rate(sr["median"] if sr["median"] is not None else sr["avg_price"])
+                if r_max is None or r_min is None or r_avg is None:
+                    continue
+                history.append(
+                    {
+                        "date": sr["stat_date"][5:].replace("-", "/"),
+                        "fullDate": sr["stat_date"],
+                        "min": r_min,
+                        "p25": per1k_to_rate(sr["p75"]),
+                        "median": r_avg,
+                        "avg": r_avg,
+                        "p75": per1k_to_rate(sr["p25"]),
+                        "max": r_max,
+                        "count": sr["n_used"],
+                        "excluded": sr["n_excluded"],
+                    }
+                )
+            if not history:
+                continue
+        else:
+            history = [
+                {
+                    "date": sr["stat_date"][5:].replace("-", "/"),
+                    "fullDate": sr["stat_date"],
+                    "min": sr["min_price"],
+                    "p25": sr["p25"],
+                    "median": sr["median"],
+                    "avg": sr["median"] if sr["median"] is not None else sr["avg_price"],
+                    "p75": sr["p75"],
+                    "max": sr["max_price"],
+                    "count": sr["n_used"],
+                    "excluded": sr["n_excluded"],
+                }
+                for sr in stat_rows
+            ]
 
         exported_products[p["id"]] = {
             "id": p["id"],
@@ -858,12 +947,13 @@ def export_frontend_data(
             "shortName": p["short_name"],
             "aliases": p["aliases"],
             "brand": p["brand"],
-            "priceType": p["price_type"],
-            "unit": p["unit"],
-            "pricePrefix": p["price_prefix"],
-            "priceSuffix": p["price_suffix"],
-            "decimals": p["decimals"],
-            "dealThreshold": p["deal_threshold"],
+            "priceType": "rate" if is_rate_prod else p["price_type"],
+            "higherIsBetter": is_rate_prod,
+            "unit": "點/元" if is_rate_prod else p["unit"],
+            "pricePrefix": "1:" if is_rate_prod else p["price_prefix"],
+            "priceSuffix": "" if is_rate_prod else p["price_suffix"],
+            "decimals": 1 if is_rate_prod else p["decimals"],
+            "dealThreshold": 2.0 if is_rate_prod else p["deal_threshold"],
             "retailPrice": p["retail_price"],
             "affiliateFallback": BRAND_AFFILIATE_FALLBACKS.get(p["brand"]),
             "history": history,
