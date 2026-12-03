@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PTT e-coupon 即時庫存與價格行情（雛形原型）</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("ecoupon_theme");
+        var theme = saved === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 頂部導覽列 -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <a href="#" class="brand-link" onclick="event.preventDefault(); window.scrollTo({top:0, behavior:'smooth'});">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7z"></path>
+              <polyline points="8 13 10.8 10.2 13 12.4 16 9.4"></polyline>
+            </svg>
+          </span>
+          <span class="brand-name">
+            <span class="brand-main">PTT e-coupon</span>
+            <span class="brand-divider" aria-hidden="true">/</span>
+            <span class="brand-sub">票券庫存行情</span>
+          </span>
+        </a>
+
+        <div class="status-pill" title="即時庫存狀態">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span><strong class="num" id="header-stock-count">0</strong> 筆販售中</span>
+          <span class="status-sep" aria-hidden="true">·</span>
+          <span class="status-sync" id="header-sync-time">1 分鐘前</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="搜尋商品、品牌、賣家 ID..."
+            autocomplete="off"
+          />
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-btn" title="切換淺色 / 深色模式" aria-label="切換淺色或深色模式">
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+            <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+            <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    <!-- 熱門商品價格曲線總覽面板 -->
+    <section class="panel trend-hero" aria-label="商品價格曲線分析">
+      <div class="trend-hero-header">
+        <div>
+          <div class="section-eyebrow">PRICE ANALYTICS・歷史行情曲線</div>
+          <h2 class="section-title" id="hero-chart-title">全家 林鳳營全脂/低脂鮮奶 936ml</h2>
+        </div>
+        <div class="trend-hero-controls">
+          <div class="segmented-control" id="hero-range-selector" role="group" aria-label="時間區間">
+            <button type="button" class="seg-btn" data-days="7">近 7 天</button>
+            <button type="button" class="seg-btn active" data-days="14">近 14 天</button>
+            <button type="button" class="seg-btn" data-days="30">近 30 天</button>
+          </div>
+          <button type="button" id="toggle-hero-chart" class="ghost-btn">收合圖表 ▲</button>
+        </div>
+      </div>
+
+      <div id="hero-chart-body" class="trend-hero-body">
+        <!-- 桌面版：快速切換標準商品膠囊 -->
+        <div class="product-pills" id="hero-product-pills" role="tablist" aria-label="熱門商品行情切換"></div>
+
+        <!-- 手機版：下拉選單切換標準商品 -->
+        <div class="product-select-wrap">
+          <label class="product-select-label" for="hero-product-select">切換商品行情</label>
+          <select id="hero-product-select" class="product-select" aria-label="選擇要查看行情的商品"></select>
+        </div>
+
+        <!-- 左側 2x2 關鍵指標 + 右側精簡價格曲線 -->
+        <div class="trend-hero-split">
+          <div class="kpi-grid kpi-grid-compact" id="hero-kpi-grid"></div>
+
+          <div class="chart-card">
+            <div class="chart-legend-row">
+              <div class="chart-legend">
+                <span class="legend-item"><i class="swatch swatch-max"></i>最高價</span>
+                <span class="legend-item"><i class="swatch swatch-avg"></i>平均價</span>
+                <span class="legend-item"><i class="swatch swatch-min"></i>最低價</span>
+                <span class="legend-item"><i class="swatch swatch-band"></i>價格區間</span>
+              </div>
+              <span class="chart-hint">滑鼠移上曲線看每日數值</span>
+            </div>
+            <div class="chart-stage chart-stage-compact" id="hero-chart-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主內容雙欄：左側商品庫存列表 + 右側行情與廣告/聯盟欄 -->
+    <div class="main-grid">
+      <!-- 左側主欄 -->
+      <section class="inventory-column" aria-label="上架商品庫存清單">
+        <!-- 品牌分類快篩 -->
+        <div class="category-bar" id="category-bar" role="tablist" aria-label="品牌分類篩選"></div>
+
+        <!-- 篩選與排序工具列 -->
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <label class="toggle-chip">
+              <input type="checkbox" id="filter-available" checked />
+              <span>只看販售中</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="filter-below-avg" />
+              <span>🔥 只看低於均價</span>
+            </label>
+            <span class="result-count" id="result-count">顯示 0 筆</span>
+          </div>
+
+          <div class="toolbar-right">
+            <label class="sort-label" for="sort-select">排序</label>
+            <select id="sort-select" class="sort-select">
+              <option value="newest">最新上架</option>
+              <option value="deal">低於均價優先（跨品項）</option>
+              <option value="price-asc">現金單價由低到高</option>
+              <option value="price-desc">現金單價由高到低</option>
+              <option value="expiry">效期由長到短</option>
+            </select>
+
+            <div class="segmented-control view-switcher" role="group" aria-label="檢視模式">
+              <button type="button" class="seg-btn active" data-view="list" title="緊湊列表模式">列表</button>
+              <button type="button" class="seg-btn" data-view="card" title="卡片模式">卡片</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 列表標頭（桌面列表模式顯示） -->
+        <div class="list-header" id="list-header">
+          <span>狀態 / 庫存</span>
+          <span>商品名稱與規格</span>
+          <span>價格 / 行情</span>
+          <span>兌換期限</span>
+          <span>操作</span>
+        </div>
+
+        <!-- 商品清單容器 -->
+        <div id="listings-container" class="listings-container view-list"></div>
+      </section>
+
+      <!-- 右側邊欄 -->
+      <aside class="sidebar" aria-label="行情速覽與推薦資訊">
+        <!-- 今日熱門行情速覽 -->
+        <div class="side-card">
+          <div class="side-card-header">
+            <h3>📊 今日熱門行情速覽</h3>
+            <span class="muted-small">近 7 天均價</span>
+          </div>
+          <div id="sidebar-market-list" class="market-mini-list"></div>
+        </div>
+
+        <!-- Google Ad 預留版位（桌面標準矩形 300x250） -->
+        <div class="ad-slot ad-slot-rect" aria-label="Google AdSense 廣告預留位">
+          <span class="ad-tag">Google AdSense 預留位・300 × 250</span>
+          <div class="ad-placeholder-body">
+            <strong>側邊欄展示型廣告區</strong>
+            <p>固定高度避免版面跳動（CLS），適合放回應式展示廣告。</p>
+          </div>
+        </div>
+
+        <!-- 聯盟行銷推薦區塊 -->
+        <div class="side-card affiliate-card">
+          <div class="side-card-header">
+            <h3>🏷️ 即享券備案 &amp; 省錢推薦</h3>
+            <span class="affiliate-disclosure">聯盟行銷預留位</span>
+          </div>
+          <p class="side-card-desc">
+            PTT 缺貨或不想等站內信？這裡可串接蝦皮、momo、Klook、KKday 即享券與高回饋信用卡分潤連結。
+          </p>
+          <div id="sidebar-affiliate-list" class="affiliate-list"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>PTT e-coupon 庫存行情（前端雛形）</strong> — 僅呈現結構化商品摘要與行情統計，不搬運全文或個人聯絡資訊；所有交易請返回 PTT 原文站內信進行。
+      </p>
+      <p class="muted-small">
+        目前為前端互動原型，使用模擬資料展示版面、篩選與最高／平均／最低價格曲線。
+      </p>
+    </div>
+  </footer>
+
+  <!-- 電腦版右下角浮動廣告 / 聯盟行銷版位 -->
+  <aside id="floating-ad" class="floating-ad" aria-label="右下角浮動推薦版位">
+    <div class="floating-ad-top">
+      <span class="floating-ad-badge">聯盟推廣・右下浮動預留位</span>
+      <button type="button" id="floating-ad-close" class="floating-ad-close" title="關閉浮動廣告" aria-label="關閉浮動廣告">✕</button>
+    </div>
+    <a class="floating-ad-link" href="#floating-affiliate" onclick="event.preventDefault(); alert('這是聯盟行銷浮動預留位，上線後可替換為真實合作活動與分潤網址。');">
+      <div class="floating-ad-title">官方電子票券備案推廣區（範例）</div>
+      <p class="floating-ad-desc">上線後可放置官方即享券限時活動或高回饋信用卡聯盟導購卡片。</p>
+      <div class="floating-ad-footer">
+        <span class="floating-ad-meta">贊助預留（僅電腦版顯示）</span>
+        <span class="floating-ad-cta">版位示意 →</span>
+      </div>
+    </a>
+  </aside>
+
+  <!-- 互動彈窗（商品價格曲線詳情 / 同篇交易文清單） -->
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="modal-eyebrow">商品行情分析</span>
+          <h3 class="modal-title" id="modal-title">標題</h3>
+        </div>
+        <button type="button" id="modal-close" class="icon-btn modal-close-btn" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="mock-data.js"></script>
+  <script src="data/live-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

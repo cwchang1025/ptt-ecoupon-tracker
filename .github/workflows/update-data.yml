@@ -1,0 +1,79 @@
+name: Update PTT e-coupon Data
+
+on:
+  schedule:
+    # 每 30 分鐘自動同步一次 PTT e-coupon 最新交易與行情
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: "抓取列表頁數"
+        required: false
+        default: "3"
+      parse_limit:
+        description: "本輪最多 AI 解析篇數"
+        required: false
+        default: "25"
+
+concurrency:
+  group: ptt-ecoupon-update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  crawl-and-export:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "backend/requirements.txt"
+
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Restore SQLite database from Actions cache
+        uses: actions/cache/restore@v4
+        id: db-cache
+        with:
+          path: backend/data/ecoupon.db
+          key: ecoupon-db-${{ github.run_id }}
+          restore-keys: |
+            ecoupon-db-
+
+      - name: Run scrape, AI parse, analytics, and static export
+        env:
+          AI_PROVIDER: gemini
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-flash-lite-latest
+        run: |
+          PAGES="${{ github.event.inputs.pages || '3' }}"
+          LIMIT="${{ github.event.inputs.parse_limit || '25' }}"
+          python backend/run_pipeline.py --pages "$PAGES" --parse-limit "$LIMIT"
+
+      - name: Save updated SQLite database to Actions cache
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: backend/data/ecoupon.db
+          key: ecoupon-db-${{ github.run_id }}
+
+      - name: Commit and push exported static JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/listings.json data/trends.json data/live-data.js
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "chore(data): update e-coupon listings and price trends"
+            git push
+          fi
