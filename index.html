@@ -284,23 +284,31 @@
           <div id="sidebar-market-list" class="market-mini-list"></div>
         </div>
 
-        <!-- Google Ad 預留版位（桌面標準矩形 300x250） -->
-        <div class="ad-slot ad-slot-rect" aria-label="Google AdSense 廣告預留位">
-          <span class="ad-tag">Google AdSense 預留位・300 × 250</span>
-          <div class="ad-placeholder-body">
-            <strong>側邊欄展示型廣告區</strong>
-            <p>固定高度避免版面跳動（CLS），適合放回應式展示廣告。</p>
+        <!-- 行情判讀與交易提醒 -->
+        <div class="side-card">
+          <div class="side-card-header">
+            <h3>🧭 行情判讀與查詢技巧</h3>
+          </div>
+          <ul class="guide-mini-list">
+            <li><strong>🔥 低於均價：</strong>與近 7 天常態加權均價相比達門檻之現貨。</li>
+            <li><strong>點數換算：</strong>全家點數（如 1:250）統一換算為 <code>元/千點</code>，越低越划算。</li>
+            <li><strong>離群過濾：</strong>即期品、限全收與極端報價不計入歷史行情曲線。</li>
+            <li><strong>快速搜尋：</strong>按鍵盤 <code>/</code> 可立即聚焦搜尋框查詢商品或賣家。</li>
+          </ul>
+          <div class="guide-mini-links">
+            <a href="/about.html">計算方法與免責聲明 →</a>
+            <a href="/privacy.html">隱私權政策 →</a>
           </div>
         </div>
 
-        <!-- 聯盟行銷推薦區塊 -->
-        <div class="side-card affiliate-card">
+        <!-- 聯盟行銷推薦區塊（僅在設定真實合作網址後自動顯示） -->
+        <div id="sidebar-affiliate-card" class="side-card affiliate-card hidden">
           <div class="side-card-header">
             <h3>🏷️ 即享券備案 &amp; 省錢推薦</h3>
-            <span class="affiliate-disclosure">聯盟行銷預留位</span>
+            <span class="affiliate-disclosure">合作推薦</span>
           </div>
           <p class="side-card-desc">
-            PTT 缺貨或不想等站內信？這裡可串接蝦皮、momo、Klook、KKday 即享券與高回饋信用卡分潤連結。
+            PTT 缺貨或不想等站內信時，可參考以下官方即享券與回饋方案。
           </p>
           <div id="sidebar-affiliate-list" class="affiliate-list"></div>
         </div>
@@ -406,26 +414,19 @@
         <strong>PTT e-coupon 庫存行情 · TW Data Radar</strong> — 僅呈現結構化商品摘要與歷史行情統計，不搬運全文或個人聯絡資訊；所有交易請返回 PTT 原文站內信進行。
       </p>
       <p class="muted-small">
-        資料由自動化排程定期同步並過濾極端離群值，實際庫存與價格請以 PTT 原文為準。
+        資料由自動化排程每 30 分鐘同步並過濾極端離群值，實際庫存與價格請以 PTT 原文為準。
       </p>
+      <nav class="footer-links" aria-label="頁尾導覽">
+        <a href="/">即時行情首頁</a>
+        <span aria-hidden="true">·</span>
+        <a href="/about.html">關於本站與聯絡方式</a>
+        <span aria-hidden="true">·</span>
+        <a href="/privacy.html">隱私權政策</a>
+        <span aria-hidden="true">·</span>
+        <a href="mailto:twdataradar@gmail.com">twdataradar@gmail.com</a>
+      </nav>
     </div>
   </footer>
-
-  <!-- 電腦版右下角浮動廣告 / 聯盟行銷版位 -->
-  <aside id="floating-ad" class="floating-ad" aria-label="右下角浮動推薦版位">
-    <div class="floating-ad-top">
-      <span class="floating-ad-badge">聯盟推廣・右下浮動預留位</span>
-      <button type="button" id="floating-ad-close" class="floating-ad-close" title="關閉浮動廣告" aria-label="關閉浮動廣告">✕</button>
-    </div>
-    <a class="floating-ad-link" href="#floating-affiliate" onclick="event.preventDefault(); alert('這是聯盟行銷浮動預留位，上線後可替換為真實合作活動與分潤網址。');">
-      <div class="floating-ad-title">官方電子票券備案推廣區（範例）</div>
-      <p class="floating-ad-desc">上線後可放置官方即享券限時活動或高回饋信用卡聯盟導購卡片。</p>
-      <div class="floating-ad-footer">
-        <span class="floating-ad-meta">贊助預留（僅電腦版顯示）</span>
-        <span class="floating-ad-cta">版位示意 →</span>
-      </div>
-    </a>
-  </aside>
 
   <!-- 互動彈窗（商品價格曲線詳情 / 同篇交易文清單） -->
   <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">

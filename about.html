@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>關於本站與免責聲明｜PTT e-coupon 庫存行情 · TW Data Radar</title>
+  <meta name="description" content="了解 TW Data Radar（PTT e-coupon 即時庫存與價格行情）的資料統計方法、離群過濾機制、免責聲明與聯絡信箱。" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://ecoupon.twdataradar.com/about.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:site_name" content="TW Data Radar" />
+  <meta property="og:title" content="關於本站與免責聲明｜TW Data Radar" />
+  <meta property="og:description" content="PTT e-coupon 電子票券即時庫存拆解與歷史價格行情統計方法、免責聲明與聯絡方式。" />
+  <meta property="og:url" content="https://ecoupon.twdataradar.com/about.html" />
+  <meta property="og:image" content="https://ecoupon.twdataradar.com/og-cover.png" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("ecoupon_theme");
+        var theme = saved === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <a href="/" class="brand-link">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7z"></path>
+              <polyline points="8 13 10.8 10.2 13 12.4 16 9.4"></polyline>
+            </svg>
+          </span>
+          <span class="brand-name">
+            <span class="brand-main">PTT e-coupon</span>
+            <span class="brand-divider" aria-hidden="true">/</span>
+            <span class="brand-sub">票券庫存行情</span>
+          </span>
+        </a>
+      </div>
+      <div class="header-actions">
+        <a class="btn-chart" href="/">← 返回即時行情首頁</a>
+        <button type="button" id="theme-toggle" class="theme-btn" title="切換淺色 / 深色模式" aria-label="切換淺色或深色模式">
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+            <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+            <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    <nav class="breadcrumb" aria-label="頁面導覽路徑">
+      <a href="/">首頁</a>
+      <span aria-hidden="true">/</span>
+      <span>關於本站與聯絡方式</span>
+    </nav>
+
+    <article class="panel doc-article">
+      <div class="section-eyebrow">ABOUT &amp; METHODOLOGY・關於本站</div>
+      <h1>關於 TW Data Radar（PTT e-coupon 庫存行情）</h1>
+      <p>
+        <strong>TW Data Radar</strong> 是一個專注於整理台灣公開消費與生活數據的獨立資料專案。本子站針對 PTT <code>e-coupon</code> 電子票券交易板，解決「一篇文章同時販售多種品項」、「點數與折數計價方向不一」及「難以判斷當前報價是否划算」等常見痛點，協助買賣雙方快速查閱即時庫存與客觀歷史行情。
+      </p>
+
+      <h2>一、資料更新與行情計算方式</h2>
+      <ul>
+        <li><strong>自動化定期同步：</strong>系統每 30 分鐘自動同步 PTT <code>e-coupon</code> 最新交易貼文，並偵測標題改為「已售出／售完」或賣家推文異動，自動標記已結束交易之品項。</li>
+        <li><strong>全站統一「越低越划算」口徑：</strong>現金商品以單件元數計價、禮券／錢包以折數計價；針對全家點數（如 <code>1:250</code>）等比例寫法，系統統一換算為「元／千點」（例如 <code>$4.00/千點</code>），避免圖表方向混淆。</li>
+        <li><strong>常態市場價過濾機制：</strong>計算近 7、14、30 天歷史曲線時，會自動排除即期品、限全收方案、非台幣計價（P 幣／OP 點）、7 天內同賣家同價重貼文章，並以滾動中位數與 MAD（中位數絕對偏差）演算法過濾極端離群報價，避免單筆異常值拉偏均價。</li>
+      </ul>
+
+      <h2>二、隱私保護與免責聲明</h2>
+      <ul>
+        <li><strong>非交易仲介平台：</strong>本站僅提供公開資訊之結構化整理與歷史統計參考，不介入任何買賣雙方之聯繫、收付款或交付流程。所有交易請務必返回 PTT 原文透過站內信進行，並自行評估交易風險。</li>
+        <li><strong>即時性與準確性限制：</strong>受限於同步週期與自然語言解析限制，本站呈現之價格、剩餘數量與兌換期限僅供參考，實際交易條件請一律以 PTT 原文內容與賣家確認為準。</li>
+        <li><strong>品牌與版權聲明：</strong>本站為獨立運作之第三方資訊整理網站，與 PTT 批踢踢實業坊、全家便利商店、7-ELEVEN、麥當勞、星巴克、家樂福或任何提及之品牌皆無隸屬或官方合作關係。</li>
+      </ul>
+
+      <h2>三、聯絡我們</h2>
+      <p>
+        無論是熱門標準商品收錄建議、數據異常回報、原發文者資料移除需求，或是商務與技術交流，皆歡迎來信聯繫：
+      </p>
+      <ul>
+        <li><strong>電子郵件：</strong><a href="mailto:twdataradar@gmail.com">twdataradar@gmail.com</a></li>
+        <li><strong>相關連結：</strong><a href="/privacy.html">隱私權政策</a> ／ <a href="/">返回即時庫存行情</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>PTT e-coupon 庫存行情 · TW Data Radar</strong> — 僅呈現結構化商品摘要與歷史行情統計，不搬運全文或個人聯絡資訊；所有交易請返回 PTT 原文站內信進行。
+      </p>
+      <nav class="footer-links" aria-label="頁尾導覽">
+        <a href="/">即時行情首頁</a>
+        <span aria-hidden="true">·</span>
+        <a href="/about.html">關於本站與聯絡方式</a>
+        <span aria-hidden="true">·</span>
+        <a href="/privacy.html">隱私權政策</a>
+        <span aria-hidden="true">·</span>
+        <a href="mailto:twdataradar@gmail.com">twdataradar@gmail.com</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("theme-toggle");
+      var moon = document.getElementById("theme-icon-moon");
+      var sun = document.getElementById("theme-icon-sun");
+      function sync(t) {
+        if (moon && sun) {
+          moon.classList.toggle("hidden", t === "dark");
+          sun.classList.toggle("hidden", t !== "dark");
+        }
+      }
+      sync(document.documentElement.getAttribute("data-theme") || "light");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          sync(next);
+          try { localStorage.setItem("ecoupon_theme", next); } catch (_) {}
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

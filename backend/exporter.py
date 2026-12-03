@@ -577,6 +577,15 @@ def _render_product_seo_html(
       <p class="muted-small">
         本頁由自動化排程於 {html.escape(sync_label)} 產出，實際庫存與價格請以 PTT 原文為準。
       </p>
+      <nav class="footer-links" aria-label="頁尾導覽">
+        <a href="/">即時行情首頁</a>
+        <span aria-hidden="true">·</span>
+        <a href="/about.html">關於本站與聯絡方式</a>
+        <span aria-hidden="true">·</span>
+        <a href="/privacy.html">隱私權政策</a>
+        <span aria-hidden="true">·</span>
+        <a href="mailto:twdataradar@gmail.com">twdataradar@gmail.com</a>
+      </nav>
     </div>
   </footer>
 
@@ -635,7 +644,19 @@ def export_seo_pages_and_sitemap(
         f"    <lastmod>{lastmod_date}</lastmod>\n"
         f"    <changefreq>hourly</changefreq>\n"
         f"    <priority>1.0</priority>\n"
-        f"  </url>"
+        f"  </url>",
+        f"  <url>\n"
+        f"    <loc>{SITE_ORIGIN}/about.html</loc>\n"
+        f"    <lastmod>{lastmod_date}</lastmod>\n"
+        f"    <changefreq>monthly</changefreq>\n"
+        f"    <priority>0.5</priority>\n"
+        f"  </url>",
+        f"  <url>\n"
+        f"    <loc>{SITE_ORIGIN}/privacy.html</loc>\n"
+        f"    <lastmod>{lastmod_date}</lastmod>\n"
+        f"    <changefreq>monthly</changefreq>\n"
+        f"    <priority>0.5</priority>\n"
+        f"  </url>",
     ]
 
     for idx, prod in enumerate(products):

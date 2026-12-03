@@ -721,20 +721,6 @@
           </div>
         </article>
       `);
-
-      if (index === 5) {
-        htmlParts.push(`
-          <div class="ad-slot ad-slot-infeed" aria-label="Google AdSense 資訊流廣告預留位">
-            <div>
-              <span class="ad-tag">Google AdSense 預留位・資訊流原生廣告（In-Feed）</span>
-              <p class="muted-small" style="margin: 6px 0 0;">
-                穿插於商品清單中段，手機與桌面版皆自動適應寬度，不打斷比價節奏。
-              </p>
-            </div>
-            <span class="muted-small">贊助商版位範例</span>
-          </div>
-        `);
-      }
     });
 
     container.innerHTML = htmlParts.join("");
@@ -800,22 +786,34 @@
       });
     });
 
+    const affCard = document.getElementById("sidebar-affiliate-card");
     const affEl = document.getElementById("sidebar-affiliate-list");
-    affEl.innerHTML = AFFILIATE_DEALS.map(
-      (deal) => `
-      <a class="affiliate-item" href="${escapeHtml(deal.url)}" onclick="event.preventDefault(); alert('這是聯盟行銷預留位（${escapeHtml(
-        deal.partner
-      )}），上線前替換為實際分潤網址。');">
-        <div class="affiliate-item-top">
-          <span class="affiliate-partner">${escapeHtml(deal.partner)}</span>
-          <span class="brand-tag">${escapeHtml(deal.badge)}</span>
-        </div>
-        <div class="affiliate-title">${escapeHtml(deal.title)}</div>
-        <p class="affiliate-sub">${escapeHtml(deal.subtitle)}</p>
-        <span class="affiliate-cta">${escapeHtml(deal.cta)} →</span>
-      </a>
-    `
-    ).join("");
+    const liveAffiliates = (AFFILIATE_DEALS || []).filter(
+      (deal) => deal && typeof deal.url === "string" && /^https?:\/\//i.test(deal.url)
+    );
+    if (affCard && affEl) {
+      if (liveAffiliates.length > 0) {
+        affCard.classList.remove("hidden");
+        affEl.innerHTML = liveAffiliates
+          .map(
+            (deal) => `
+          <a class="affiliate-item" href="${escapeHtml(deal.url)}" target="_blank" rel="noopener noreferrer sponsored">
+            <div class="affiliate-item-top">
+              <span class="affiliate-partner">${escapeHtml(deal.partner)}</span>
+              <span class="brand-tag">${escapeHtml(deal.badge)}</span>
+            </div>
+            <div class="affiliate-title">${escapeHtml(deal.title)}</div>
+            <p class="affiliate-sub">${escapeHtml(deal.subtitle)}</p>
+            <span class="affiliate-cta">${escapeHtml(deal.cta)} →</span>
+          </a>
+        `
+          )
+          .join("");
+      } else {
+        affCard.classList.add("hidden");
+        affEl.innerHTML = "";
+      }
+    }
   }
 
   // ---------- 彈窗管理（背景鎖捲、焦點還原、切換區間不重建整頁） ----------
@@ -905,22 +903,21 @@
               `;
             })
             .join("")
-        : `<div class="empty-state" style="padding:18px;">目前 PTT 架上無販售中的同款商品，可參考下方官方即享券備案。</div>`;
+        : `<div class="empty-state" style="padding:18px;">目前 PTT 架上暫無販售中的同款商品，系統每 30 分鐘持續追蹤更新。</div>`;
 
     const aff = product.affiliateFallback;
-    const affiliateHtml = aff
+    const hasLiveAff = aff && typeof aff.url === "string" && /^https?:\/\//i.test(aff.url);
+    const affiliateHtml = hasLiveAff
       ? `
       <div class="modal-affiliate-box">
         <div>
-          <span class="affiliate-disclosure">聯盟行銷備案・${escapeHtml(aff.platform)}</span>
+          <span class="affiliate-disclosure">合作推薦・${escapeHtml(aff.platform)}</span>
           <div style="font-weight:800; margin-top:4px;">${escapeHtml(aff.title)} ${
           aff.price ? `<span class="num" style="color:var(--accent);">$${aff.price}</span>` : ""
         }</div>
           <div class="muted-small">${escapeHtml(aff.badge)}</div>
         </div>
-        <a class="btn-ptt" href="${escapeHtml(aff.url)}" onclick="event.preventDefault(); alert('這裡可導向「${escapeHtml(
-          aff.platform
-        )}」聯盟行銷分潤連結（預留範例）。');">版位示意 ↗</a>
+        <a class="btn-ptt" href="${escapeHtml(aff.url)}" target="_blank" rel="noopener noreferrer sponsored">前往查看 ↗</a>
       </div>
     `
       : "";
@@ -928,10 +925,13 @@
     modalBody.innerHTML = `
       <div class="modal-sub-header">
         <span class="muted-small">檢視時間範圍（最高 / 加權平均 / 最低價曲線）</span>
-        <div class="segmented-control" id="modal-range-selector">
-          <button type="button" class="seg-btn ${days === 7 ? "active" : ""}" data-days="7">近 7 天</button>
-          <button type="button" class="seg-btn ${days === 14 ? "active" : ""}" data-days="14">近 14 天</button>
-          <button type="button" class="seg-btn ${days === 30 ? "active" : ""}" data-days="30">近 30 天</button>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <a class="btn-chart" href="/p/${encodeURIComponent(product.id)}.html">獨立行情頁 ↗</a>
+          <div class="segmented-control" id="modal-range-selector">
+            <button type="button" class="seg-btn ${days === 7 ? "active" : ""}" data-days="7">近 7 天</button>
+            <button type="button" class="seg-btn ${days === 14 ? "active" : ""}" data-days="14">近 14 天</button>
+            <button type="button" class="seg-btn ${days === 30 ? "active" : ""}" data-days="30">近 30 天</button>
+          </div>
         </div>
       </div>
 
